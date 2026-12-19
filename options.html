@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plus + Plus — настройки</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="page">
+    <header class="head">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+      </span>
+      <div>
+        <h1 data-i18n="brandName">Plus + Plus</h1>
+        <p class="sub" data-i18n="optSubtitle">Настройки переводчика</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 data-i18n="optSectionTranslation">Перевод</h2>
+
+      <div class="field">
+        <div class="field-top">
+          <span class="field-title" data-i18n="optEngine">Движок перевода</span>
+          <span class="field-note" data-i18n="optEngineNote">используется для выделенного текста и страниц</span>
+        </div>
+        <div class="engines" role="radiogroup" aria-label="Движок перевода">
+          <button type="button" class="engine on" role="radio" data-engine="google" aria-checked="true">
+            <span class="engine-name" data-i18n="engineGoogle">Google</span>
+            <span class="engine-desc" data-i18n="optEngineGoogleDesc">Основной движок. Понимает все языки из списка, сохраняет ссылки и оформление.</span>
+          </button>
+          <button type="button" class="engine" role="radio" data-engine="yandex" aria-checked="false">
+            <span class="engine-name" data-i18n="engineYandex">Яндекс</span>
+            <span class="engine-desc" data-i18n="optEngineYandexDesc">Запасной движок. Если он недоступен или ограничил частые запросы, поможет автопереключение.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field row">
+        <div class="field-text">
+          <label class="field-title" for="target" data-i18n="optTarget">Переводить на язык</label>
+          <div class="field-desc" data-i18n="optTargetDesc">Язык оригинала определяется автоматически.</div>
+        </div>
+        <select id="target" class="select"></select>
+      </div>
+
+      <div class="field row">
+        <div class="field-text">
+          <span class="field-title" data-i18n="optScope">Переводить страницы</span>
+          <div class="field-desc" data-i18n="optScopeDesc">«Текущая страница» — только открытая вкладка. «Все вкладки» — все открытые страницы и новые вкладки, когда вы их открываете.</div>
+        </div>
+        <div class="seg" id="scopeSeg" role="radiogroup" aria-label="Режим страниц">
+          <button type="button" class="seg-btn" role="radio" data-scope="current" data-i18n="optScopeCurrent" aria-checked="true">Текущая страница</button>
+          <button type="button" class="seg-btn" role="radio" data-scope="all" data-i18n="optScopeAll" aria-checked="false">Все вкладки</button>
+        </div>
+      </div>
+
+      <div class="field row">
+        <div class="field-text">
+          <span class="field-title" id="autoFallbackLabel" data-i18n="optFallback">Автопереключение движка</span>
+          <div class="field-desc" data-i18n="optFallbackDesc">Если выбранный сервис недоступен или упёрся в лимит — перевод продолжится через второй.</div>
+        </div>
+        <button type="button" id="autoFallback" class="switch" role="switch" aria-checked="true" aria-labelledby="autoFallbackLabel"><span></span></button>
+      </div>
+
+      <div class="field row">
+        <div class="field-text">
+          <span class="field-title" id="filterLabel" data-i18n="optFilter">Фильтр названий и сленга</span>
+          <div class="field-desc" data-i18n="optFilterDesc">Не переводить бренды, имена, аббревиатуры, ссылки, хэштеги и интернет-сленг.</div>
+        </div>
+        <button type="button" id="filterEnabled" class="switch" role="switch" aria-checked="true" aria-labelledby="filterLabel"><span></span></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="optSectionInterface">Интерфейс</h2>
+
+      <div class="field row">
+        <div class="field-text">
+          <span class="field-title" id="uiLangLabel" data-i18n="optUiLang">Язык интерфейса</span>
+          <div class="field-desc" data-i18n="optUiLangDesc">На каком языке показывать кнопки, подсказки и карточку перевода.</div>
+        </div>
+        <div class="seg" id="uiLangSeg" role="radiogroup" aria-labelledby="uiLangLabel">
+          <button type="button" class="seg-btn" role="radio" data-uilang="ru" data-i18n="optUiLangRu" aria-checked="true">Русский</button>
+          <button type="button" class="seg-btn" role="radio" data-uilang="en" data-i18n="optUiLangEn" aria-checked="false">English</button>
+        </div>
+      </div>
+
+      <div class="field row">
+        <div class="field-text">
+          <span class="field-title" id="themeLabel" data-i18n="optTheme">Тема оформления</span>
+          <div class="field-desc" data-i18n="optThemeDesc">Светлая или тёмная тема для окна расширения и карточки перевода.</div>
+        </div>
+        <div class="theme-seg" id="themeSeg" role="radiogroup" aria-labelledby="themeLabel">
+          <button type="button" class="theme-opt on" role="radio" data-theme-opt="light" aria-checked="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span data-i18n="themeLight">Светлая тема</span>
+          </button>
+          <button type="button" class="theme-opt" role="radio" data-theme-opt="dark" aria-checked="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span data-i18n="themeDark">Тёмная тема</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="optGlossary">Глоссарий</h2>
+      <p class="field-desc glossary-desc" data-i18n="optGlossaryDesc">Слова и фразы, которые всегда остаются в оригинале. Регистр не важен; пишите по одному на строке или через запятую.</p>
+      <textarea id="glossary" class="textarea" rows="4" spellcheck="false"></textarea>
+      <div class="counter" id="glossaryCount"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="howToUse">Как пользоваться</h2>
+      <ul id="faqList" class="facts"></ul>
+    </section>
+
+    <div id="saved" class="saved" aria-live="polite">Сохранено</div>
+  </main>
+
+  <script src="langs.js"></script>
+  <script src="i18n.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
