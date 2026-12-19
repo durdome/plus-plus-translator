@@ -1,132 +1,138 @@
 <p align="center">
-  <img src="icons/icon128.png" width="128" height="128" alt="Логотип Plus + Plus">
+  <a href="README.md"><img src="https://img.shields.io/badge/English-1971c2?style=for-the-badge" alt="English"></a>
+  <a href="README.ru.md"><img src="https://img.shields.io/badge/Русский-6c757d?style=for-the-badge" alt="Русский"></a>
+</p>
+
+<p align="center">
+  <img src="icons/icon128.png" width="128" height="128" alt="Plus + Plus logo">
 </p>
 
 <h1 align="center">Plus + Plus</h1>
 
 <p align="center">
-  <b>Переводчик, который живёт прямо в браузере.</b><br>
-  Выделил текст — нажал кнопку — прочитал перевод. Без перехода на сторонние сайты и лишних вкладок.
+  <b>A translator that lives right in your browser.</b><br>
+  Select text — press the button — read the translation. No redirects to third-party sites, no extra tabs.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Manifest-V3-3b5bdb?style=flat-square" alt="Manifest V3">
-  <img src="https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Opera-поддерживаются-2f9e44?style=flat-square" alt="Chrome, Edge, Opera">
-  <img src="https://img.shields.io/badge/Google%20%2B%20Яндекс-перевод-f08c00?style=flat-square" alt="Google и Яндекс">
-  <img src="https://img.shields.io/badge/интерфейс-RU%20%2F%20EN-1971c2?style=flat-square" alt="Русский и English">
+  <img src="https://img.shields.io/badge/Chrome%20%7C%20Edge%20%7C%20Opera-supported-2f9e44?style=flat-square" alt="Chrome, Edge, Opera">
+  <img src="https://img.shields.io/badge/Google%20%2B%20Yandex-translation-f08c00?style=flat-square" alt="Google and Yandex">
+  <img src="https://img.shields.io/badge/UI-RU%20%2F%20EN-1971c2?style=flat-square" alt="Russian and English">
 </p>
 
 ---
 
-## ✨ Что умеет
+## ✨ What it can do
 
-- **Перевод выделенного текста** — выдели слово, фразу или абзац, рядом появится маленькая синяя кнопка. Нажал — перевод открылся в аккуратной карточке на этой же странице. Работает и в модальных окнах сайтов (диалоги, поп-апы): кнопка и карточка рисуются поверх них, а выделение и клики по самому окну продолжают работать.
-- **Карточка как удобно** — её можно перетащить за заголовок и растянуть за правый нижний угол. Размер запоминается, а место каждый раз выбирается рядом с выделением.
-- **Перевод всей страницы** — текст на странице заменяется прямо на месте, а кнопка «Показать оригинал» возвращает всё как было. Смешанный текст (русский + английский) тоже переводится: переводятся только части не на нужном языке.
-- **Режим «Все вкладки»** — переводит все открытые страницы и автоматически подхватывает новые, пока режим включён.
-- **Умный фильтр** — бренды, названия, аббревиатуры, ссылки, почта, хэштеги, @упоминания и интернет-сленг остаются в оригинале. Свои слова можно добавить в глоссарий.
-- **Два движка на выбор** — Google или Яндекс. Если один вдруг недоступен, переводчик сам переключится на второй.
-- **Темы и языки** — светлая или тёмная тема (по умолчанию как в системе) и интерфейс на русском или английском.
-- **Правая кнопка мыши** — «Plus + Plus: перевести выделенное» и «Plus + Plus: перевести страницу / показать оригинал».
+- **Translate selected text** — select a word, phrase, or paragraph and a small blue button appears next to it. Click it and the translation opens in a neat card right on the same page. It works inside website modals too (dialogs, pop-ups): the button and card are drawn above them, while selection and clicks inside the modal itself keep working.
+- **A card that fits you** — drag it by the header and resize it from the bottom-right corner. The size is remembered, and its position is picked next to your selection each time.
+- **Translate the whole page** — the text is replaced right in place, and the "Show original" button brings everything back. Mixed text (Russian + English, etc.) works too: only the parts not in the target language are translated.
+- **"All tabs" mode** — translates every open page and automatically picks up new ones while the mode is on.
+- **Smart filter** — brands, names, abbreviations, links, emails, hashtags, @mentions, and internet slang stay untouched. You can add your own words to the glossary.
+- **Two engines to choose from** — Google or Yandex. If one becomes unavailable, the translator switches to the other automatically.
+- **Themes and languages** — light or dark theme (follows your system by default) and a Russian or English interface.
+- **Right-click menu** — "Plus + Plus: translate selection" and "Plus + Plus: translate page / show original".
 
-## 🚀 Установка
+## 🚀 Installation
 
-Расширение ставится как распакованное — это дело пары минут:
+The extension is installed as an unpacked one — it takes a couple of minutes:
 
-1. Открой страницу расширений: `opera://extensions`, `edge://extensions` или `chrome://extensions`.
-2. Включи **«Режим разработчика»** (Developer mode).
-3. Нажми **«Загрузить распакованное расширение»** (Load unpacked).
-4. Выберите папку с расширением.
-5. Готово! Иконка **Plus + Plus** появится на панели расширений — её можно закрепить.
+1. Open the extensions page: `opera://extensions`, `edge://extensions`, or `chrome://extensions`.
+2. Turn on **Developer mode**.
+3. Click **Load unpacked**.
+4. Select the extension folder.
+5. Done! The **Plus + Plus** icon will appear on the extensions bar — you can pin it.
 
-> Если поменяешь код, просто нажми «Обновить» на карточке расширения.
+> If you change the code, just click "Reload" on the extension card.
 
-## 📖 Как пользоваться
+## 📖 How to use
 
-### Перевести выделенное
+### Translate selected text
 
-1. Выдели слово, фразу или абзац на странице.
-2. У конца выделения (чуть правее и ниже) появится синяя кнопка перевода.
-3. Нажми её — откроется карточка с переводом:
-   - **«Оригинал»** — показать исходный текст;
-   - **«Копировать»** — скопировать перевод;
-   - чип `EN → RU` — определённый язык и язык перевода;
-   - внизу — какой движок сработал (и пометка «резерв», если включилось автопереключение).
+1. Select a word, phrase, or paragraph on a page.
+2. A blue translate button appears at the end of the selection (slightly to the right and below).
+3. Click it — a card with the translation opens:
+   - **Original** — show the source text;
+   - **Copy** — copy the translation;
+   - `EN → RU` chip — the detected language and the translation language;
+   - at the bottom — which engine did the job (plus a "fallback" note if auto-switching kicked in).
 
-### Перевести всю страницу
+### Translate the whole page
 
-- Нажми иконку **Plus + Plus** на панели → **«Перевести страницу»**.
-- Внизу справа появится прогресс `X/Y` с кнопкой «Остановить».
-- Когда всё готово — увидишь уведомление «Страница переведена: N фрагм. · движок» и кнопку **«Показать оригинал»**.
-- В popup та же кнопка меняется на **«Показать оригинал»** / **«Остановить перевод»**.
-- Ещё можно нажать правой кнопкой мыши на странице → **«Plus + Plus: перевести страницу / показать оригинал»**.
+- Click the **Plus + Plus** icon on the toolbar → **Translate page**.
+- A progress `X/Y` with a "Stop" button appears in the bottom-right corner.
+- When it's done, you'll see a "Page translated: N fragments · engine" notification and a **Show original** button.
+- In the popup, the same button switches to **Show original** / **Stop translation**.
+- You can also right-click on the page → **"Plus + Plus: translate page / show original"**.
 
-### Режим «Все вкладки»
+### "All tabs" mode
 
-- В popup в строке **«Страницы»** выбери **«Все вкладки»** и нажми **«Перевести все страницы»**.
-- Переведутся все открытые http/https-вкладки, а новые и перезагруженные будут переводиться сами, пока режим включён.
-- Кнопка **«Показать оригинал везде»** (или повторное нажатие) останавливает режим и возвращает оригинал на всех вкладках.
-- Режим сбрасывается при перезапуске браузера и при переключении охвата обратно на «Текущая».
+- In the popup, under **Pages**, choose **All tabs** and click **Translate all pages**.
+- Every open http/https tab gets translated, and new or reloaded tabs are translated automatically while the mode is on.
+- The **Show original everywhere** button (or clicking again) stops the mode and restores the original on every tab.
+- The mode resets when the browser restarts or when the scope is switched back to "Current".
 
-### Настройки
+### Settings
 
-Шестерёнка в popup (открывается в отдельном окошке без адресной строки) или «Параметры» расширения:
+The gear icon in the popup (opens in a small separate window without an address bar) or the extension's "Options":
 
-- движок перевода (Google / Яндекс);
-- язык перевода (по умолчанию русский);
-- охват страниц («Текущая страница» / «Все вкладки»);
-- автопереключение движка при ошибке или лимите;
-- фильтр названий и сленга (вкл/выкл);
-- язык интерфейса (Русский / English);
-- тема оформления (светлая / тёмная);
-- глоссарий: слова и фразы, которые всегда остаются в оригинале (по одному на строке или через запятую, регистр не важен). Сохраняется автоматически.
+- translation engine (Google / Yandex);
+- target language (Russian by default);
+- page scope ("Current page" / "All tabs");
+- automatic engine fallback on errors or rate limits;
+- names and slang filter (on/off);
+- interface language (Russian / English);
+- theme (light / dark);
+- glossary: words and phrases that always stay in the original (one per line or comma-separated, case-insensitive). Saved automatically.
 
-### Коротко, по-простому
+### The short version
 
-1. Выдели текст на странице — рядом появится кнопка перевода.
-2. Нажми её — перевод откроется в карточке на этой же странице.
-3. Карточку можно двигать за заголовок и растягивать за угол. Размер запоминается.
-4. «Перевести страницу» переводит весь текст на месте, «Показать оригинал» возвращает исходный.
-5. Названия компаний, ссылки, почта, хэштеги и сленг остаются как были; свои слова можно добавить в глоссарий.
-6. Текст отправляется напрямую в Google или Яндекс; расширение не собирает данные и хранит только настройки.
+1. Select text on a page — a translate button appears next to it.
+2. Click it — the translation opens in a card right on the same page.
+3. Drag the card by its header and resize it from the corner. The size is remembered.
+4. "Translate page" translates all the text in place; "Show original" brings it back.
+5. Company names, links, emails, hashtags, and slang stay as they are; add your own words to the glossary.
+6. Text is sent directly to Google or Yandex; the extension collects no data and stores only your settings.
 
-## 🔒 Приватность
+## 🔒 Privacy
 
-Расширение не собирает и никуда не отправляет твои данные. В `chrome.storage.local` хранятся только настройки: движок, язык перевода, фильтр, глоссарий, язык интерфейса, тема, охват страниц и сохранённый размер карточки. Платные API-ключи и AI-токены не используются.
+The extension does not collect or send your data anywhere. Only settings are kept in `chrome.storage.local`: engine, target language, filter, glossary, interface language, theme, page scope, and the saved card size. No paid API keys or AI tokens are used.
 
-## 🧠 Что под капотом
+## 🧠 Under the hood
 
-- **Google**: `POST https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=<target>` (`application/x-www-form-urlencoded`, повторяющиеся `q=...`) — тот же эндпоинт, что использует Chrome для перевода страниц. Батчи до 24 текстов / ~7000 символов.
-- **Яндекс**: `POST https://browser.translate.yandex.net/api/v1/tr.json/translate?srv=browser_video_translation&lang=<target|src-target>` (текст в теле формы). Параллельность 2, один повтор при лимите/HTML-ответе.
-- Запросы идут из background service worker (обход CORS), кэш в памяти до 4000 записей, таймаут 16 с, длинные тексты режутся на куски ~3200 символов по предложениям/пробелам (не разрывая плейсхолдеры).
-- **Защита слов**: перед отправкой бренды/сленг/ссылки и т.п. заменяются на плейсхолдеры `⟦0⟧`, `⟦1⟧`… После перевода плейсхолдеры восстанавливаются, пробелы по краям сохраняются.
-- **Смешанный текст**: если в одном фрагменте есть и кириллица, и латиница, текст делится по алфавиту; переводится только часть не на целевом языке (целевая остаётся как есть). Так страницы со смесью языков переводятся полностью.
-- **Доступность на вкладках**: если content-скрипт не был внедрён (вкладка открыта до установки/обновления расширения), он внедряется по требованию через `chrome.scripting.executeScript`, после чего запрос повторяется.
-- Чисто русский текст при цели «русский» пропускается сразу, без запроса. При переводе страницы не трогаются `script/style/code/pre`, поля ввода, `contenteditable`, элементы `translate="no"`, скрытые блоки, ссылки/e-mail/хэштеги и слова из фильтра.
+- **Google**: `POST https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=auto&tl=<target>` (`application/x-www-form-urlencoded`, repeated `q=...`) — the same endpoint Chrome uses to translate pages. Batches of up to 24 texts / ~7000 characters.
+- **Yandex**: `POST https://browser.translate.yandex.net/api/v1/tr.json/translate?srv=browser_video_translation&lang=<target|src-target>` (text in the form body). Parallelism of 2, one retry on rate limit / HTML response.
+- Requests go through the background service worker (to bypass CORS), with an in-memory cache of up to 4000 entries, a 16 s timeout, and long texts split into ~3200-character chunks along sentences/spaces (without breaking placeholders).
+- **Word protection**: before sending, brands/slang/links, etc. are replaced with `⟦0⟧`, `⟦1⟧`… placeholders. After translation, the placeholders are restored, and edge spaces are preserved.
+- **Mixed text**: if a fragment contains both Cyrillic and Latin, the text is split by alphabet; only the part not in the target language is translated (the target part stays as is). That way pages mixing languages are translated completely.
+- **Tab availability**: if the content script wasn't injected (a tab opened before the extension was installed/updated), it is injected on demand via `chrome.scripting.executeScript`, and then the request is retried.
+- Purely Russian text is skipped immediately when the target is Russian, with no request. When translating a page, `script/style/code/pre`, input fields, `contenteditable`, `translate="no"` elements, hidden blocks, links/emails/hashtags, and filtered words are left untouched.
 
-## 📁 Файлы
+## 📁 Files
 
 ```
 plus-plus-translator/
-├── manifest.json      манифест MV3 (Plus + Plus)
-├── background.js      сервис-воркер: Google/Яндекс, кэш, чанки, fallback, контекстное меню, режим «Все вкладки»
-├── content.js         иконка у конца выделения, карточка перевода (Shadow DOM), перевод страницы и смешанного текста, тост
-├── langs.js           список языков и значения по умолчанию
-├── i18n.js            словарь интерфейса RU/EN, FAQ, помощники темы
-├── popup.html/css/js  всплывающее окно расширения
-├── options.html/css/js страница настроек
-├── icons/             тёмные иконки 16/32/48/128 PNG
-├── scripts/make-icons.ps1  генератор иконок (PowerShell + System.Drawing)
-└── README.md
+├── manifest.json      MV3 manifest (Plus + Plus)
+├── background.js      service worker: Google/Yandex, cache, chunks, fallback, context menu, "All tabs" mode
+├── content.js         button at the end of a selection, translation card (Shadow DOM), page and mixed-text translation, toast
+├── langs.js           language list and default values
+├── i18n.js            RU/EN UI dictionary, FAQ, theme helpers
+├── popup.html/css/js  extension popup
+├── options.html/css/js settings page
+├── icons/             dark icons 16/32/48/128 PNG
+├── scripts/make-icons.ps1  icon generator (PowerShell + System.Drawing)
+├── README.md          English
+└── README.ru.md       Русский
 ```
 
-## ⚠️ Ограничения
+## ⚠️ Limitations
 
-- Встроенные страницы браузера (`opera://`, `chrome://`, `edge://`, страница расширений, PDF-просмотрщик) недоступны для content-скриптов — popup покажет «Недоступно на этой странице».
-- Эндпоинты Google/Яндекс — публичные, без ключа и без гарантий SLA: при массовых запросах возможен лимит. Для этого есть кэш, пауза/повтор у Яндекса и автопереключение движка.
-- Виртуальный список с бесконечной подгрузкой: уже загруженный текст переводится, новые порции после прокрутки нужно запускать повторно.
-- Горячих клавиш и перевода PDF нет.
+- Built-in browser pages (`opera://`, `chrome://`, `edge://`, the extensions page, the PDF viewer) are not available to content scripts — the popup will show "Not available on this page".
+- Google/Yandex endpoints are public, keyless, and come with no SLA guarantees: heavy requests may hit rate limits. The cache, Yandex throttling/retry, and automatic engine switching are there to help.
+- Virtualized lists with infinite scrolling: already loaded text gets translated; trigger translation again for new portions after scrolling.
+- No keyboard shortcuts and no PDF translation.
 
 ---
 
-<p align="center"><sub>Сделано с любовью к чистому чтению без лишних вкладок 💙</sub></p>
+<p align="center"><sub>Made with love for clean reading without extra tabs 💙</sub></p>
