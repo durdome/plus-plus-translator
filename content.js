@@ -602,6 +602,8 @@
     '</div>';
 
   let host = null;
+  let topDialog = null;
+  let topDialogSheet = null;
   let shadow = null;
   const el = {};
 
@@ -622,7 +624,9 @@
   let toastTimer = null;
   let dragState = null;
   let resizeState = null;
-  let lastSelection = { text: '', rect: null, anchor: null };
+  let lastSelection = { text: '', rect: null, anchor: null, anchorEl: null };
+  let lastPageFocus = null;
+  let placementRecheckTimer = null;
 
   function applyUiTexts() {
     if (!el.ui) return;
@@ -642,15 +646,347 @@
     el.resize.setAttribute('aria-label', t('resizeTitle'));
   }
 
+  /* ================================================================ */
+  /*  Верхний слой (top layer) и модальные окна сайтов                */
+  /*                                                                  */
+  /*  Модальные <dialog> (showModal) рисуются в top layer — поверх    */
+  /*  всего, поэтому обычный блок с z-index под ними не виден.        */
+  /*                                                                  */
+  /*  1) Если у страницы открыта модалка, наш UI монтируется прямо    */
+  /*     внутрь неё: он виден поверх её содержимого, остаётся          */
+  /*     кликабельным, не забирает фокус (выделение не сереет) и не    */
+  /*     мешает кликам по самой модалке.                              */
+  /*  2) Если модалки нет (или она не подходит как контейнер —        */
+  /*     transform/overflow), используем свой <dialog> в top layer:    */
+  /*     show() на обычных страницах (страница остаётся живой) или     */
+  /*     showModal() как запасной вариант поверх «неудобной» модалки. */
+  /* ================================================================ */
+
+  function findOpenModalDialogs() {
+    let dialogs = [];
+    try {
+      dialogs = Array.from(document.querySelectorAll('dialog[open]'));
+    } catch {
+      return [];
+    }
+    const out = [];
+    for (const d of dialogs) {
+      if (d === topDialog) continue;
+      try {
+        if (d.matches(':modal')) out.push(d);
+      } catch { /* :modal не поддерживается — считаем, что модалок нет */ }
+    }
+    return out;
+  }
+
+  function pageHasOpenModal() {
+    return findOpenModalDialogs().length > 0;
+  }
+
+  function topDialogIsModal() {
+    try {
+      return !!(topDialog && topDialog.matches(':modal'));
+    } catch {
+      return false;
+    }
+  }
+
+  /* Наши ли это узлы (topDialog, host или что-то внутри shadow root). */
+  function isOurNode(node) {
+    if (!node) return false;
+    if (node === host || node === topDialog) return true;
+    if (host && host.contains(node)) return true;
+    if (topDialog && topDialog.contains(node)) return true;
+    return false;
+  }
+
+  function pageFocusTarget() {
+    try {
+      const ae = document.activeElement;
+      if (ae && !isOurNode(ae)) return ae;
+    } catch { /* ignore */ }
+    return null;
+  }
+
+  function rememberPageFocus() {
+    const ae = pageFocusTarget();
+    if (ae) lastPageFocus = ae;
+  }
+
+  /* Вернуть фокус на страницу (или снять с наших элементов). Нужно, чтобы
+     выделение текста оставалось синим, а поля ввода — активными. */
+  function restoreFocusTo(target) {
+    try {
+      if (
+        target &&
+        target.isConnected &&
+        target !== document.body &&
+        target !== document.documentElement &&
+        !isOurNode(target) &&
+        typeof target.focus === 'function'
+      ) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+    } catch { /* ignore */ }
+    try {
+      const shadowActive = host && host.shadowRoot ? host.shadowRoot.activeElement : null;
+      if (shadowActive && typeof shadowActive.blur === 'function') shadowActive.blur();
+      const ae = document.activeElement;
+      if (isOurNode(ae) && typeof ae.blur === 'function') ae.blur();
+    } catch { /* ignore */ }
+  }
+
+  function restorePageFocus() {
+    let ae = null;
+    try {
+      ae = document.activeElement;
+    } catch { /* ignore */ }
+    // Фокус уже на обычном элементе страницы — не трогаем (например, клик мимо).
+    if (ae && !isOurNode(ae) && ae !== document.body && ae !== document.documentElement) return;
+    restoreFocusTo(lastPageFocus);
+  }
+
+  function uiHasVisibleContent() {
+    return !!(
+      iconVisible ||
+      popupOpen ||
+      (el.toast && el.toast.classList.contains('lg-on'))
+    );
+  }
+
+  function currentSelectionElement() {
+    try {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount) {
+        const node = sel.getRangeAt(0).commonAncestorContainer;
+        const elNode = node.nodeType === 1 ? node : node.parentElement;
+        if (elNode && elNode.isConnected) return elNode;
+      }
+    } catch { /* ignore */ }
+    if (lastSelection && lastSelection.anchorEl && lastSelection.anchorEl.isConnected) {
+      return lastSelection.anchorEl;
+    }
+    return null;
+  }
+
+  function pickModalForUi() {
+    const modals = findOpenModalDialogs();
+    if (!modals.length) return null;
+    const selEl = currentSelectionElement();
+    if (selEl) {
+      for (let i = modals.length - 1; i >= 0; i--) {
+        if (modals[i].contains(selEl)) return modals[i];
+      }
+    }
+    return modals[modals.length - 1];
+  }
+
+  /* Подходит ли модалка как контейнер для нашего UI: внутри неё не должно
+     быть transform/filter/contain и т.п., иначе position: fixed начнёт
+     считаться от модалки, а не от окна (overflow сам по себе не обрезает
+     fixed-потомков). */
+  function modalCanHostUi(modal) {
+    try {
+      const cs = getComputedStyle(modal);
+      if (cs.transform && cs.transform !== 'none') return false;
+      if (cs.translate && cs.translate !== 'none') return false;
+      if (cs.rotate && cs.rotate !== 'none') return false;
+      if (cs.scale && cs.scale !== 'none') return false;
+      if (cs.perspective && cs.perspective !== 'none') return false;
+      if (cs.filter && cs.filter !== 'none') return false;
+      if (cs.backdropFilter && cs.backdropFilter !== 'none') return false;
+      if (cs.contain && /paint|layout|strict|content/.test(cs.contain)) return false;
+      if (cs.contentVisibility && cs.contentVisibility !== 'visible') return false;
+      if (cs.willChange && /transform|perspective|filter/.test(cs.willChange)) return false;
+      return true;
+    } catch {
+      return true;
+    }
+  }
+
+  function showTopDialog(forceReopen) {
+    if (!topDialog || !topDialog.isConnected) return;
+    const wantModal = pageHasOpenModal();
+    const isModal = topDialogIsModal();
+    if (topDialog.open && isModal === wantModal && !forceReopen) return;
+    const prevFocus = pageFocusTarget() || lastPageFocus;
+    if (prevFocus) lastPageFocus = prevFocus;
+    try {
+      if (topDialog.open) topDialog.close();
+    } catch { /* ignore */ }
+    try {
+      if (wantModal) topDialog.showModal();
+      else topDialog.show();
+    } catch { /* ignore */ }
+    // show() переводит фокус на наш диалог (первую кнопку в shadow root).
+    // Возвращаем фокус странице: иначе выделение сереет, а ввод теряется.
+    if (!wantModal) restoreFocusTo(lastPageFocus);
+  }
+
+  /* Один раз проверить, не закончилась ли анимация модалки (transform во
+     время открытия), чтобы переехать внутрь неё из запасного режима. */
+  function schedulePlacementRecheck() {
+    clearTimeout(placementRecheckTimer);
+    placementRecheckTimer = setTimeout(() => {
+      placementRecheckTimer = null;
+      if (!host || !host.isConnected) return;
+      const modal = pickModalForUi();
+      if (!modal || !modalCanHostUi(modal)) return;
+      if (host.parentNode !== modal) syncHostPlacement();
+    }, 320);
+  }
+
+  function releaseTopDialogIfIdle() {
+    if (!topDialog || !topDialog.open) return;
+    if (uiHasVisibleContent()) return;
+    try {
+      topDialog.close();
+    } catch { /* ignore */ }
+    restorePageFocus();
+  }
+
+  /* Раскладываем host: внутрь модалки страницы или в свой <dialog>. */
+  function syncHostPlacement() {
+    if (!host || !topDialog || !topDialog.isConnected) return;
+    const modal = pickModalForUi();
+    const useModal = !!(modal && modalCanHostUi(modal));
+
+    if (useModal) {
+      if (host.parentNode !== modal) modal.appendChild(host);
+      if (topDialog.open) {
+        const wasModal = topDialogIsModal();
+        try { topDialog.close(); } catch { /* ignore */ }
+        if (wasModal) restoreFocusTo(lastPageFocus);
+      }
+      return;
+    }
+
+    if (modal) schedulePlacementRecheck();
+    if (host.parentNode !== topDialog) topDialog.appendChild(host);
+    if (uiHasVisibleContent()) showTopDialog(false);
+    else releaseTopDialogIfIdle();
+  }
+
+  /* Показать/поднять UI (вызывается после того, как контент стал видимым). */
+  function bringHostForward() {
+    if (!host || !topDialog) return;
+    syncHostPlacement();
+    if (host.parentNode === topDialog) showTopDialog(false);
+  }
+
+  /* Следим за открытием/закрытием модалок сайта. */
+  function onPageDialogChange(event) {
+    if (!topDialog) return;
+    recoverDetachedHost();
+    const target = event.target;
+    if (!target || target === topDialog || target.tagName !== 'DIALOG') return;
+    const closing = event.type === 'close' || !target.open;
+    // Модалка, внутри которой жил наш UI, закрывается — прячем и наш UI,
+    // иначе он останется в закрытом (скрытом) диалоге или повиснет на странице.
+    if (closing && host && host.parentNode === target) {
+      if (iconVisible) hideIcon();
+      if (popupOpen) closePopup();
+      if (el.toast && el.toast.classList.contains('lg-on')) hideToast();
+    }
+    syncHostPlacement();
+    if (event.type === 'toggle' && target.open) schedulePlacementRecheck();
+  }
+
+  function clearElRefs() {
+    for (const key of Object.keys(el)) delete el[key];
+  }
+
+  /* Сбросить состояние UI, если наш host выкинули из DOM вместе с модалкой
+     сайта (React размонтировал <dialog>, не вызвав close()). Без этого,
+     например, popupOpen остался бы true и иконка перестала бы появляться. */
+  function resetUiState() {
+    iconVisible = false;
+    popupOpen = false;
+    popupRequestId += 1;
+    popupText = '';
+    popupRect = null;
+    popupTranslation = '';
+    origVisible = false;
+    copyFeedbackActive = false;
+    clearTimeout(copyResetTimer);
+    clearTimeout(toastTimer);
+    clearTimeout(placementRecheckTimer);
+    placementRecheckTimer = null;
+    stopDrag();
+    stopResize();
+    lastSelection = { text: '', rect: null, anchor: null, anchorEl: null };
+  }
+
+  function recoverDetachedHost() {
+    if (!host || host.isConnected) return;
+    resetUiState();
+    try {
+      if (topDialog && topDialog.isConnected) topDialog.remove();
+    } catch { /* ignore */ }
+    host = null;
+    topDialog = null;
+    shadow = null;
+    clearElRefs();
+  }
+
   function ensureHost() {
-    if (host && host.isConnected) return;
+    recoverDetachedHost();
+    if (host && host.isConnected && topDialog && topDialog.isConnected) {
+      syncHostPlacement();
+      return;
+    }
+    if (host || topDialog) {
+      // host остался в модалке, а наш <dialog> убрали, или наоборот.
+      resetUiState();
+      try { if (host && host.parentNode) host.remove(); } catch { /* ignore */ }
+      try { if (topDialog && topDialog.isConnected) topDialog.remove(); } catch { /* ignore */ }
+      host = null;
+      topDialog = null;
+      shadow = null;
+      clearElRefs();
+    }
+    topDialog = document.createElement('dialog');
+    topDialog.id = 'plus-plus-translator-top';
+    topDialog.setAttribute('translate', 'no');
+    topDialog.style.cssText =
+      'all: initial !important; position: fixed !important; inset: 0 !important; ' +
+      'width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; ' +
+      'margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; ' +
+      'overflow: visible !important; pointer-events: none !important; z-index: 2147483647 !important;';
+
+    // Прозрачный ::backdrop, чтобы наша модальная обёртка не затемняла страницу.
+    try {
+      if (!topDialogSheet && typeof CSSStyleSheet === 'function') {
+        topDialogSheet = new CSSStyleSheet();
+        topDialogSheet.replaceSync(
+          'dialog#plus-plus-translator-top:not([open]) { display: none !important; }' +
+          'dialog#plus-plus-translator-top::backdrop { background: transparent !important; pointer-events: none !important; }'
+        );
+      }
+      if (topDialogSheet && document.adoptedStyleSheets && !document.adoptedStyleSheets.includes(topDialogSheet)) {
+        document.adoptedStyleSheets = document.adoptedStyleSheets.concat(topDialogSheet);
+      }
+    } catch { /* ignore */ }
+
     host = document.createElement('div');
     host.id = 'plus-plus-translator-root';
     host.setAttribute('translate', 'no');
     host.style.cssText =
-      'all: initial !important; position: fixed !important; top: 0 !important; left: 0 !important; ' +
-      'width: 0 !important; height: 0 !important; z-index: 2147483647 !important; pointer-events: none !important;';
-    (document.documentElement || document.body).appendChild(host);
+      'all: initial !important; position: fixed !important; inset: 0 !important; ' +
+      'width: 100vw !important; height: 100vh !important; z-index: 2147483647 !important; pointer-events: none !important;';
+    topDialog.appendChild(host);
+    (document.documentElement || document.body).appendChild(topDialog);
+
+    topDialog.addEventListener('cancel', (event) => {
+      // Esc: сначала закрываем наш UI; пустой диалог отпускаем, чтобы Esc дошёл до страницы.
+      if (iconVisible || popupOpen) {
+        event.preventDefault();
+        hideIcon();
+        if (popupOpen) closePopup();
+      }
+      releaseTopDialogIfIdle();
+    });
 
     shadow = host.attachShadow({ mode: 'open' });
     shadow.innerHTML = SHADOW_HTML;
@@ -698,6 +1034,7 @@
 
     applyTheme();
     applyUiTexts();
+    syncHostPlacement();
   }
 
   function isInOurUi(event) {
@@ -745,11 +1082,15 @@
     el.icon.style.top = Math.round(top) + 'px';
     el.icon.classList.add('lg-on');
     iconVisible = true;
+    rememberPageFocus();
+    bringHostForward();
   }
 
   function hideIcon() {
     if (el.icon) el.icon.classList.remove('lg-on');
     iconVisible = false;
+    if (!popupOpen) restorePageFocus();
+    releaseTopDialogIfIdle();
   }
 
   /* ================================================================ */
@@ -764,6 +1105,8 @@
     if (el.card) el.card.classList.remove('lg-on', 'lg-dragging', 'lg-resizing');
     stopDrag();
     stopResize();
+    restorePageFocus();
+    releaseTopDialogIfIdle();
   }
 
   function applySavedSize() {
@@ -1042,6 +1385,8 @@
     popupRect = rect || null;
     popupOpen = true;
     popupMoved = false;
+    rememberPageFocus();
+    bringHostForward();
     const reqId = ++popupRequestId;
     const target = settings.target;
     const engine = settings.engine;
@@ -1128,13 +1473,21 @@
     let text = sel ? sel.toString().trim() : '';
     let rect = lastSelection.rect;
     if (text && sel && sel.rangeCount) {
-      const r = sel.getRangeAt(0).getBoundingClientRect();
+      const range = sel.getRangeAt(0);
+      const r = range.getBoundingClientRect();
       if (r && (r.width || r.height)) {
         rect = snapshotRect(r);
       }
-      lastSelection = { text: text.slice(0, 15000), rect, anchor: lastSelection.anchor || null };
+      const anchorNode = range.commonAncestorContainer;
+      const anchorEl = anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement;
+      lastSelection = {
+        text: text.slice(0, 15000),
+        rect,
+        anchor: lastSelection.anchor || null,
+        anchorEl: anchorEl && anchorEl.isConnected ? anchorEl : null
+      };
     } else if (text) {
-      lastSelection = { text: text.slice(0, 15000), rect };
+      lastSelection = { text: text.slice(0, 15000), rect, anchor: lastSelection.anchor || null, anchorEl: lastSelection.anchorEl || null };
     } else {
       text = lastSelection.text;
     }
@@ -1151,6 +1504,7 @@
     const options = opts || {};
     clearTimeout(toastTimer);
     el.toast.classList.add('lg-on');
+    bringHostForward();
     el.toastSpinner.hidden = !options.spinner;
     el.toastText.textContent = options.text || '';
     el.toastBtn.textContent = options.action || '';
@@ -1176,6 +1530,8 @@
   function hideToast() {
     clearTimeout(toastTimer);
     if (el.toast) el.toast.classList.remove('lg-on');
+    restorePageFocus();
+    releaseTopDialogIfIdle();
   }
 
   /* ================================================================ */
@@ -1526,6 +1882,7 @@
   /* ================================================================ */
 
   document.addEventListener('mousedown', (event) => {
+    recoverDetachedHost();
     if (isInOurUi(event)) return;
     hideIcon();
     if (popupOpen) closePopup();
@@ -1533,9 +1890,11 @@
 
   document.addEventListener('mouseup', (event) => {
     if (event.button !== 0) return;
+    recoverDetachedHost();
     if (isInOurUi(event)) return;
 
     setTimeout(() => {
+      recoverDetachedHost();
       if (popupOpen) return;
       const sel = window.getSelection();
       if (!sel || !sel.rangeCount || sel.isCollapsed) {
@@ -1559,21 +1918,36 @@
       } catch { /* ignore */ }
       const last = rects.length ? rects[rects.length - 1] : box;
       const anchor = { right: last.right, bottom: last.bottom, top: last.top, left: last.left };
+      const anchorNode = range.commonAncestorContainer;
+      const anchorEl = anchorNode.nodeType === 1 ? anchorNode : anchorNode.parentElement;
       lastSelection = {
         text: raw.slice(0, 15000),
         rect: snapshotRect(box),
-        anchor
+        anchor,
+        anchorEl: anchorEl && anchorEl.isConnected ? anchorEl : null
       };
       showIcon(anchor);
     }, 0);
   }, true);
 
-  document.addEventListener('keydown', (event) => {
+  // window + capture: наш Esc должен сработать раньше обработчиков модалки сайта.
+  window.addEventListener('keydown', (event) => {
+    recoverDetachedHost();
     if (event.key === 'Escape') {
+      const hadUi = iconVisible || popupOpen;
       hideIcon();
       if (popupOpen) closePopup();
+      if (hadUi) {
+        // Esc обработан нашим UI — не даём ему заодно закрыть модалку сайта.
+        event.preventDefault();
+        event.stopPropagation();
+      }
     }
   }, true);
+
+  // Реакция на открытие/закрытие модальных окон сайта (см. top layer выше).
+  document.addEventListener('toggle', onPageDialogChange, true);
+  document.addEventListener('close', onPageDialogChange, true);
 
   window.addEventListener('scroll', () => {
     if (iconVisible) hideIcon();
