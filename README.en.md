@@ -44,7 +44,6 @@ The extension is installed as an unpacked one — it takes a couple of minutes:
 4. Select the extension folder.
 5. Done! The **Plus + Plus** icon will appear on the extensions bar — you can pin it.
 
-> If you change the code, just click "Reload" on the extension card.
 
 ## 📖 How to use
 
